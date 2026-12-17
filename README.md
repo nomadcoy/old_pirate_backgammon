@@ -54,6 +54,7 @@ Vencer não significa conquistar o tabuleiro, acumular propriedades ou eliminar 
 Uma implementação local-first desse jogo: um motor de regras completo, um servidor de partidas em tempo real, chat e uma interface de terminal vintage — com tabuleiro clássico de madeira e peças brancas e pretas. Sem cadastro, sem senha, sem banco de dados. O servidor é a autoridade; o cliente só envia intenções de movimento.
 
 - **Lobby em tempo real** — mesas abertas, entrada por código, matchmaking rápido e espectadores.
+- **Jogar contra a CPU** — botão `JOGAR VS CPU` para partidas solo (o bot rola, move, dobra e responde dobras; usa match e alvo selecionados).
 - **Nickname livre** — 2 a 16 caracteres, trocável a qualquer momento.
 - **Tabuleiro completo** - 24 pontos, barra, casa, captura, reentrada e saída. Visual clássico com peças brancas e pretas, dentro da estética de terminal.
 - **Desfazer jogada** - dentro do turno, volte um lance por vez (ou `Ctrl+Z`); pode repetir enquanto o turno não termina. Depois do último dado, o jogo segue.
@@ -153,7 +154,7 @@ A regra aceita apenas a **sub-rede local** — não abre a porta para a internet
 ## Como jogar
 
 1. Digite um nickname e clique em **ENTRAR**.
-2. **JOGAR AGORA** para achar adversário, **CRIAR MESA** para abrir a sua, ou entre pelo código / link.
+2. **JOGAR AGORA** para achar adversário, **JOGAR VS CPU** para jogar sozinho, **CRIAR MESA** para abrir a sua, ou entre pelo código / link.
 3. Na sua vez, clique em **LANÇAR DADOS** (ou **DOBRAR**, antes de lançar).
 4. Clique numa ficha iluminada e depois no destino iluminado. Para tirar ficha, selecione-a e clique na faixa **FORA** à direita — ou clique na ficha de novo.
 5. Dentro do turno, **DESFAZER JOGADA** (ou `Ctrl+Z`) volta um lance por vez; pode repetir. Quando o último dado é usado, o turno segue e o lance fica definitivo.
@@ -167,6 +168,7 @@ Atalhos: `Esc` cancela a seleção. `Enter` envia o chat.
 ```
 old_pirate_backgammon/
 ├─ app.py                 # Flask + Socket.IO: sessões, mesas, lobby, chat, ações
+├─ cpu.py                 # bot do modo solo (heurística de lances e dobras)
 ├─ game.py                # motor de regras completo, independente da interface
 ├─ templates/index.html   # login, lobby e tela de jogo
 ├─ static/css/style.css   # estética de terminal vintage

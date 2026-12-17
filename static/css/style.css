@@ -660,6 +660,7 @@ input:focus { outline: none; border-color: var(--green); box-shadow: 0 0 0 1px r
 .pc-tag.you { color: var(--green); border-color: rgba(141, 255, 158, .35); }
 .pc-tag.turn { color: #071007; background: var(--pc); border-color: var(--pc); font-weight: 700; }
 .pc-tag.off { color: var(--red); border-color: rgba(255, 107, 94, .3); }
+.pc-tag.cpu { color: var(--amber, #ffb454); border-color: rgba(255, 180, 84, .35); }
 .pc-stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; }
 .pc-stat { min-width: 0; }
 .pc-stat span { display: block; font-size: 7.5px; letter-spacing: .12em; text-transform: uppercase; color: var(--dimmer); }

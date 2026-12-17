@@ -15,14 +15,17 @@ from flask import Flask, jsonify, render_template, request
 from flask_socketio import SocketIO, emit, join_room, leave_room
 
 from game import Game, RuleError
+import cpu
 
 logging.getLogger("werkzeug").setLevel(logging.WARNING)
 
 try:  # gevent entrega WebSocket de verdade e aguenta mais jogadores
     import gevent  # noqa: F401
+    from gevent.lock import RLock as GeventRLock
     ASYNC_MODE = "gevent"
 except Exception:  # pragma: no cover - fallback para máquinas sem gevent
     ASYNC_MODE = "threading"
+    GeventRLock = None
 
 app = Flask(__name__)
 app.config["SECRET_KEY"] = os.environ.get("OPG_SECRET", secrets.token_hex(24))
@@ -37,7 +40,7 @@ socketio = SocketIO(
     ping_timeout=40,
 )
 
-LOCK = threading.RLock()
+LOCK = GeventRLock() if GeventRLock is not None else threading.RLock()
 USERS: dict[str, dict] = {}      # sid -> {nick, token, table, last_chat}
 TABLES: dict[str, dict] = {}     # code -> table
 STARTED_AT = time.time()
@@ -158,7 +161,10 @@ def table_summary(t: dict) -> dict:
         status = "playing"
     players = []
     for p in t["seats"]:
-        players.append({"nick": p["nick"], "connected": p["connected"]} if p else None)
+        players.append(
+            {"nick": p["nick"], "connected": p["connected"], "cpu": bool(p.get("cpu"))}
+            if p else None
+        )
     return {
         "code": t["code"],
         "name": t["name"],
@@ -169,6 +175,7 @@ def table_summary(t: dict) -> dict:
         "status": status,
         "scores": list(g.scores) if g else None,
         "game_no": g.game_no if g else 0,
+        "cpu": bool(t.get("cpu")),
     }
 
 
@@ -181,9 +188,11 @@ def table_public(t: dict) -> dict:
             {
                 "nick": p["nick"],
                 "connected": p["connected"],
+                "cpu": bool(p.get("cpu")),
             } if p else None
             for p in t["seats"]
         ],
+        "cpu": bool(t.get("cpu")),
         "spectators": [
             {"nick": s["nick"], "connected": s["connected"]}
             for s in t["spectators"].values()
@@ -214,10 +223,11 @@ def cleanup_tables():
     cutoff = time.time() - 60 * 20
     dead = []
     for code, t in list(TABLES.items()):
-        anyone = any(p for p in t["seats"]) or t["spectators"]
+        humans = [p for p in t["seats"] if p and not p.get("cpu")]
+        anyone = bool(humans) or bool(t["spectators"])
         all_gone = (
-            (any(p for p in t["seats"]) or t["spectators"])
-            and not any(p and p.get("connected") for p in t["seats"])
+            anyone
+            and not any(p.get("connected") for p in humans)
             and not any(s.get("connected") for s in t["spectators"].values())
         )
         if (not anyone and t["last_active"] < cutoff) or (all_gone and t["last_active"] < cutoff):
@@ -282,7 +292,12 @@ def leave_table_internal(t: dict, sid: str, token: str, explicit: bool):
         elif was_spectator:
             sys_msg(t, f"{USERS.get(sid, {}).get('nick', 'Um espectador')} deixou de assistir.")
 
-    empty = not any(p for p in t["seats"]) and not t["spectators"]
+    if explicit and t.get("cpu") and was_player:
+        TABLES.pop(t["code"], None)
+        push_lobby()
+        return
+
+    empty = not any(p for p in t["seats"] if p and not p.get("cpu")) and not t["spectators"]
     if empty and explicit:
         TABLES.pop(t["code"], None)
         return
@@ -493,6 +508,47 @@ def on_create_table(data):
         _sit_new_player(t, u, request.sid)
 
 
+@socketio.on("create_cpu_table")
+def on_create_cpu_table(data=None):
+    data = data or {}
+    try:
+        target = int(data.get("target", 5))
+    except (TypeError, ValueError):
+        target = 5
+    with LOCK:
+        u = USERS.get(request.sid)
+        if not u:
+            toast("Identifique-se primeiro.")
+            return
+        if len(TABLES) >= MAX_TABLES:
+            toast("Limite de mesas atingido. Tente novamente em instantes.")
+            return
+        detach_user(request.sid, explicit=True)
+        t = make_table(f"Mesa de {u['nick']} (vs CPU)", target)
+        t["cpu"] = True
+        t["seats"][0] = {
+            "nick": u["nick"],
+            "token": u["token"],
+            "sid": request.sid,
+            "connected": True,
+        }
+        t["seats"][1] = {
+            "nick": "CPU",
+            "token": f"__cpu_{t['code']}__",
+            "sid": None,
+            "connected": True,
+            "cpu": True,
+        }
+        join_room(t["code"])
+        u["table"] = t["code"]
+        t["game"] = Game(target=t["target"])
+        sys_msg(t, f"{u['nick']} desafiou a CPU. Match até {t['target']} pontos.")
+        emit_table_joined(t, 0, False)
+        first = t["game"].turn
+        sys_msg(t, f"Partida iniciada. {t['seats'][first]['nick']} começa.")
+        _after_action(t)
+
+
 @socketio.on("quick_match")
 def on_quick_match(data=None):
     with LOCK:
@@ -503,7 +559,8 @@ def on_quick_match(data=None):
         candidates = [
             t
             for t in TABLES.values()
-            if t.get("game") is None
+            if not t.get("cpu")
+            and t.get("game") is None
             and sum(1 for p in t["seats"] if p) == 1
             and not any(p and p.get("token") == u["token"] for p in t["seats"])
         ]
@@ -691,7 +748,7 @@ def on_roll():
             return
         if g.phase == "no_moves":
             code, seq = t["code"], g.seq
-            socketio.start_background_task(_auto_pass, code, seq)
+            t["_pass_task"] = socketio.start_background_task(_auto_pass, code, seq)
         _after_action(t)
 
 
@@ -831,6 +888,47 @@ def on_new_match():
         t["_announced_result"] = False
         starter = t["seats"][g.turn]["nick"] if t["seats"][g.turn] else "?"
         sys_msg(t, f"Novo match até {g.target}. {starter} começa.")
+        _after_action(t)
+
+
+@socketio.on("cpu_step")
+def on_cpu_step():
+    with LOCK:
+        u, t, seat, g = _game_context(request.sid)
+        if not g or seat is None or not t.get("cpu") or g.game_over:
+            return
+        bot = next((i for i in (0, 1) if t["seats"][i] and t["seats"][i].get("cpu")), None)
+        if bot is None:
+            return
+        try:
+            if g.phase == "double_offered":
+                if g.double_offer is None or g.double_offer == bot:
+                    return
+                accept = cpu.accept_double(g, bot)
+                g.respond_double(bot, accept)
+                if accept:
+                    sys_msg(t, f"CPU aceitou a dobra. Cubo em ×{g.cube['value']} (dono: CPU).")
+                else:
+                    sys_msg(t, "CPU recusou a dobra.")
+            elif g.phase in ("to_roll", "moving", "no_moves") and g.turn == bot:
+                if g.phase == "to_roll":
+                    if cpu.should_double(g):
+                        g.offer_double(bot)
+                        sys_msg(t, f"CPU ofereceu uma dobra. O cubo valeria ×{g.cube['value'] * 2}.")
+                    else:
+                        g.roll(bot)
+                elif g.phase == "moving":
+                    mv = cpu.choose_move(g)
+                    if not mv:
+                        g.pass_turn(bot)
+                    else:
+                        g.make_move(bot, mv[0], mv[1])
+                else:
+                    g.pass_turn(bot)
+            else:
+                return
+        except RuleError:
+            return
         _after_action(t)
 
 
