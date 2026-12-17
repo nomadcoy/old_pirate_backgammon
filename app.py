@@ -65,7 +65,7 @@ def lan_ip() -> str:
 
 
 LAN_IP = lan_ip()
-PORT = int(os.environ.get("OPG_PORT", "5000"))
+PORT = int(os.environ.get("OPG_PORT") or os.environ.get("PORT", "5000"))
 
 
 def sanitize_nick(raw) -> str | None:
