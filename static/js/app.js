@@ -1,6 +1,6 @@
-﻿/* â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
-   OLD PIRATE GAMMON â€” cliente
-   â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â• */
+/* ═══════════════════════════════════════════════════════════════
+   OLD PIRATE GAMMON — cliente
+   ═══════════════════════════════════════════════════════════════ */
 'use strict';
 
 (() => {
@@ -56,7 +56,7 @@
   let audioCtx = null;
   let lastStateForFx = null;
 
-  // â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ utils
+  // ─────────────────────────────────────────────────────────── utils
   const el = (tag, cls, text) => {
     const n = document.createElement(tag);
     if (cls) n.className = cls;
@@ -126,10 +126,10 @@
     const text = $('#net-label');
     if (!dot || !text) return;
     dot.className = 'dot ' + (state === true ? 'online' : state === 'warn' ? 'amber' : 'off');
-    text.textContent = label || (state === true ? 'online' : 'reconectandoâ€¦');
+    text.textContent = label || (state === true ? 'online' : 'reconectando…');
   };
 
-  // â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ som
+  // ─────────────────────────────────────────────────────────── som
   const audio = () => {
     if (!store.sound) return null;
     try {
@@ -160,7 +160,7 @@
       osc.connect(gain).connect(ctx.destination);
       osc.start(t0);
       osc.stop(t0 + dur + 0.03);
-    } catch (_) { /* sem Ã¡udio */ }
+    } catch (_) { /* sem áudio */ }
   };
 
   const sfx = {
@@ -181,12 +181,12 @@
   const applySoundToggle = () => {
     const b = $('#sound-toggle');
     if (!b) return;
-    b.textContent = store.sound ? 'â™ª som' : 'â™ª mudo';
+    b.textContent = store.sound ? '♪ som' : '♪ mudo';
     b.style.opacity = store.sound ? '1' : '.55';
     b.setAttribute('aria-pressed', store.sound ? 'true' : 'false');
   };
 
-  // â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ toasts
+  // ─────────────────────────────────────────────────────────── toasts
   const toast = (text, kind = 'info') => {
     const wrap = $('#toasts');
     if (!wrap) return;
@@ -199,7 +199,7 @@
     }, 4200);
   };
 
-  // â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ socket
+  // ─────────────────────────────────────────────────────────── socket
   const socket = io({
     autoConnect: false,
     transports: ['websocket', 'polling'],
@@ -214,20 +214,20 @@
       socket.emit('hello', { nick: store.nick, token: store.token || null });
     }
     if (store.table && store.screen === 'game') {
-      // re-sincroniza a mesa apÃ³s queda de conexÃ£o
+      // re-sincroniza a mesa após queda de conexão
       socket.emit('lobby');
     }
   });
 
   socket.on('disconnect', () => {
-    setNet('off', 'reconectandoâ€¦');
+    setNet('off', 'reconectando…');
     if (store.screen === 'game') {
       const extra = $('#status-extra');
-      if (extra) extra.textContent = 'conexÃ£o perdida â€” tentando voltarâ€¦';
+      if (extra) extra.textContent = 'conexão perdida — tentando voltar…';
     }
   });
 
-  socket.on('connect_error', () => setNet('off', 'sem conexÃ£o'));
+  socket.on('connect_error', () => setNet('off', 'sem conexão'));
 
   socket.on('hello_ok', (d) => {
     store.nick = d.nick;
@@ -334,7 +334,7 @@
     if (store.loginBusy) restoreLoginBtn();
   });
 
-  // â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ login / lobby
+  // ─────────────────────────────────────────────────────────── login / lobby
   const restoreLoginBtn = () => {
     store.loginBusy = false;
     const b = $('#nick-form button[type=submit]');
@@ -381,11 +381,11 @@
     store.loginBusy = true;
     const b = $('#nick-form button[type=submit]');
     b.disabled = true;
-    b.textContent = 'ENTRANDOâ€¦';
+    b.textContent = 'ENTRANDO…';
     store.pendingHello = true;
     ensureAudioUnlock();
     if (socket.connected) socket.emit('hello', { nick, token: store.token || null });
-    else toast('Conectandoâ€¦');
+    else toast('Conectando…');
   });
 
   $('#code-form').addEventListener('submit', (e) => {
@@ -393,7 +393,7 @@
     const input = $('#code-input');
     const code = (input.value || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 4);
     if (code.length < 4) {
-      toast('Digite o cÃ³digo de 4 caracteres da mesa.', 'error');
+      toast('Digite o código de 4 caracteres da mesa.', 'error');
       input.focus();
       return;
     }
@@ -448,7 +448,7 @@
     if (raw === null) return;
     const nick = raw.trim().replace(/[<>\u0000-\u001f]/g, '').slice(0, 16);
     if (nick.length < 2) {
-      toast('Nickname invÃ¡lido.', 'error');
+      toast('Nickname inválido.', 'error');
       return;
     }
     store.nick = nick;
@@ -461,7 +461,7 @@
     if (store.table) {
       const inGame = store.table.state && !store.table.state.game_over && !store.spectator;
       const question = inGame
-        ? 'Sair da conta? A partida em andamento serÃ¡ encerrada.'
+        ? 'Sair da conta? A partida em andamento será encerrada.'
         : 'Sair da conta e voltar ao login?';
       if (!window.confirm(question)) return;
     }
@@ -493,7 +493,7 @@
     const st = currentState();
     if (!st || st.game_over || !Number.isInteger(store.seat)) return;
     const cube = st.cube ? st.cube.value : 1;
-    const question = `Desistir da partida? O adversÃ¡rio vence e marca ${cube} ponto(s) â€” valor atual do cubo, sem gammon.`;
+    const question = `Desistir da partida? O adversário vence e marca ${cube} ponto(s) — valor atual do cubo, sem gammon.`;
     if (!window.confirm(question)) return;
     socket.emit('resign');
   });
@@ -504,7 +504,7 @@
     const question = store.spectator
       ? 'Sair da mesa?'
       : inGame
-        ? 'Sair da mesa? A partida em andamento serÃ¡ encerrada.'
+        ? 'Sair da mesa? A partida em andamento será encerrada.'
         : 'Sair da mesa?';
     if (!window.confirm(question)) return;
     socket.emit('leave_table');
@@ -541,7 +541,7 @@
       }
       toast(okMessage || 'Copiado.', 'warn');
     } catch (_) {
-      toast('NÃ£o foi possÃ­vel copiar. Selecione manualmente: ' + text, 'error');
+      toast('Não foi possível copiar. Selecione manualmente: ' + text, 'error');
     }
   };
 
@@ -582,7 +582,7 @@
       const small = el('small', '');
       const statusDot = el('span', 'p-dot ' + (t.status === 'waiting' ? 'empty' : t.status === 'finished' ? 's0' : 's1'));
       small.appendChild(statusDot);
-      small.appendChild(document.createTextNode(' atÃ© ' + t.target + ' Â· ' + statusText));
+      small.appendChild(document.createTextNode(' até ' + t.target + ' · ' + statusText));
       name.appendChild(small);
 
       const players = el('div', 'tr-players');
@@ -594,10 +594,10 @@
 
       const score = el('div', 'tr-score');
       if (t.scores) {
-        score.appendChild(document.createTextNode(`${t.scores[0]} â€” ${t.scores[1]}`));
+        score.appendChild(document.createTextNode(`${t.scores[0]} — ${t.scores[1]}`));
         score.appendChild(el('small', '', `jogo ${t.game_no || 0}`));
       } else {
-        score.appendChild(document.createTextNode('â€”'));
+        score.appendChild(document.createTextNode('—'));
         score.appendChild(el('small', '', `alvo ${t.target}`));
       }
 
@@ -624,7 +624,7 @@
     return wrap;
   };
 
-  // â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ jogo: helpers
+  // ─────────────────────────────────────────────────────────── jogo: helpers
   const ensureSelection = (st) => {
     if (store.selected === null) return;
     if (!st || !myTurn(st) || st.phase !== 'moving') {
@@ -695,13 +695,13 @@
       if (moveFromTo(st, store.selected, 'off')) sendMove(store.selected, 'off');
       return;
     }
-    // sem seleÃ§Ã£o: seleciona a primeira ficha que pode sair
+    // sem seleção: seleciona a primeira ficha que pode sair
     store.selected = offMoves[0].from;
     sfx.tick();
     renderGame();
   };
 
-  // â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ tabuleiro
+  // ─────────────────────────────────────────────────────────── tabuleiro
   const buildBoard = () => {
     const board = $('#board');
     if (!board) return;
@@ -710,7 +710,7 @@
     Object.keys(barEls).forEach((k) => delete barEls[k]);
     Object.keys(offEls).forEach((k) => delete offEls[k]);
 
-    // Assento 1 vÃª o tabuleiro espelhado: a casa dele (19-24) fica embaixo Ã  direita.
+    // Assento 1 vê o tabuleiro espelhado: a casa dele (19-24) fica embaixo à direita.
     const flip = Number.isInteger(store.seat) && store.seat === 1;
     const topPoints = flip
       ? [12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1]
@@ -843,7 +843,7 @@
     });
   };
 
-  // â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ jogadores / status
+  // ─────────────────────────────────────────────────────────── jogadores / status
   const renderPlayers = (st) => {
     const wrap = $('#players');
     if (!wrap) return;
@@ -863,7 +863,7 @@
       top.appendChild(name);
 
       const tags = el('div', 'pc-tags');
-      if (Number.isInteger(store.seat) && store.seat === i) tags.appendChild(el('span', 'pc-tag you', 'vocÃª'));
+      if (Number.isInteger(store.seat) && store.seat === i) tags.appendChild(el('span', 'pc-tag you', 'você'));
       if (p && p.cpu) tags.appendChild(el('span', 'pc-tag cpu', 'bot'));
       if (p && !p.connected) tags.appendChild(el('span', 'pc-tag off', 'offline'));
       if (active) tags.appendChild(el('span', 'pc-tag turn', 'na vez'));
@@ -884,7 +884,7 @@
         add('fora', st ? st.off[i] : 0);
         card.appendChild(stats);
       } else {
-        card.appendChild(el('div', 'pc-wait', `aguardando Â· alvo ${target}`));
+        card.appendChild(el('div', 'pc-wait', `aguardando · alvo ${target}`));
       }
       wrap.appendChild(card);
     }
@@ -903,51 +903,51 @@
     if (!store.table) {
       msg = 'sem mesa';
     } else if (!st) {
-      msg = 'aguardando o segundo jogadorâ€¦';
-      extraText = `mesa ${store.table.code} Â· alvo ${store.table.target}`;
+      msg = 'aguardando o segundo jogador…';
+      extraText = `mesa ${store.table.code} · alvo ${store.table.target}`;
     } else {
-      extraText = `jogo ${st.game_no} Â· alvo ${st.target}`;
-      if (store.spectator || !Number.isInteger(store.seat)) extraText += ' Â· assistindo';
+      extraText = `jogo ${st.game_no} · alvo ${st.target}`;
+      if (store.spectator || !Number.isInteger(store.seat)) extraText += ' · assistindo';
       const winner = st.result ? st.result.winner : null;
       if (st.match_over) {
-        msg = `match encerrado â€” ${winner !== null ? seatNick(winner, st) : '?'} venceu`;
+        msg = `match encerrado — ${winner !== null ? seatNick(winner, st) : '?'} venceu`;
         tone = !Number.isInteger(store.seat) ? 'win' : winner === store.seat ? 'win' : 'lose';
       } else if (st.game_over) {
         msg = `${winner !== null ? seatNick(winner, st) : '?'} venceu o jogo (+${st.result ? st.result.points : 0})`;
         tone = !Number.isInteger(store.seat) ? 'win' : winner === store.seat ? 'win' : 'lose';
       } else if (st.phase === 'double_offered') {
         if (st.double_offer === store.seat) {
-          msg = 'aguardando a resposta do adversÃ¡rioâ€¦';
+          msg = 'aguardando a resposta do adversário…';
           tone = 'warn';
         } else if (Number.isInteger(store.seat)) {
-          msg = `${seatNick(st.double_offer, st)} dobrou â€” aceitar?`;
+          msg = `${seatNick(st.double_offer, st)} dobrou — aceitar?`;
           tone = 'warn';
         } else {
-          msg = 'dobra em disputaâ€¦';
+          msg = 'dobra em disputa…';
         }
       } else if (st.phase === 'to_roll') {
         if (myTurn(st)) {
-          msg = 'sua vez â€” lance os dados';
+          msg = 'sua vez — lance os dados';
           tone = 'mine';
         } else {
-          msg = `${seatNick(st.turn, st)} vai lanÃ§ar os dados`;
+          msg = `${seatNick(st.turn, st)} vai lançar os dados`;
         }
       } else if (st.phase === 'moving') {
         if (myTurn(st)) {
-          msg = `sua vez â€” ${st.legal.length} jogada(s) legal(is)`;
+          msg = `sua vez — ${st.legal.length} jogada(s) legal(is)`;
           tone = 'mine';
         } else {
-          msg = `${seatNick(st.turn, st)} estÃ¡ movendo`;
+          msg = `${seatNick(st.turn, st)} está movendo`;
         }
       } else if (st.phase === 'no_moves') {
         if (myTurn(st)) {
-          msg = 'sem jogadas â€” passando a vezâ€¦';
+          msg = 'sem jogadas — passando a vez…';
           tone = 'warn';
         } else {
-          msg = `${seatNick(st.turn, st)} nÃ£o tem jogadas`;
+          msg = `${seatNick(st.turn, st)} não tem jogadas`;
         }
       }
-      if (st.cube && st.cube.value > 1) extraText += ` Â· cubo Ã—${st.cube.value}`;
+      if (st.cube && st.cube.value > 1) extraText += ` · cubo ×${st.cube.value}`;
     }
 
     text.textContent = msg;
@@ -955,7 +955,7 @@
     if (tone) bar.classList.add(tone);
   };
 
-  // â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ dados / aÃ§Ãµes
+  // ─────────────────────────────────────────────────────────── dados / ações
   const makeDie = (value, extraClass) => {
     const die = el('div', 'die' + (extraClass ? ' ' + extraClass : ''));
     const cells = PIP_CELLS[value] || [];
@@ -972,7 +972,7 @@
     if (!wrap) return;
     wrap.innerHTML = '';
     if (!st) {
-      wrap.appendChild(el('span', 'dice-empty', 'â€”'));
+      wrap.appendChild(el('span', 'dice-empty', '—'));
       if (meta) meta.textContent = 'aguardando oponente';
       return;
     }
@@ -981,7 +981,7 @@
     const values = showRemaining ? st.remaining.slice(0, 4) : st.dice.slice(0, 2);
     const rolling = Date.now() < store.rollFxUntil;
     if (!values.length) {
-      wrap.appendChild(el('span', 'dice-empty', 'â€”'));
+      wrap.appendChild(el('span', 'dice-empty', '—'));
     } else {
       values.forEach((v) => wrap.appendChild(makeDie(v, showRemaining || rolling ? (rolling ? 'rolling' : '') : 'ghost')));
     }
@@ -989,15 +989,15 @@
     if (meta) {
       let text = '';
       if (st.game_over) text = 'jogo encerrado';
-      else if (st.phase === 'double_offered') text = `dobra pendente Â· Ã—${st.cube.value * 2}`;
-      else if (st.phase === 'no_moves') text = 'sem jogadas Â· passando';
+      else if (st.phase === 'double_offered') text = `dobra pendente · ×${st.cube.value * 2}`;
+      else if (st.phase === 'no_moves') text = 'sem jogadas · passando';
       else if (st.phase === 'to_roll') {
         text = myTurn(st) ? 'lance os dados' : `aguardando ${seatNick(st.turn, st)}`;
       } else if (st.phase === 'moving') {
         const doubles = st.dice.length === 2 && st.dice[0] === st.dice[1];
-        if (store.selected !== null) text = 'ficha selecionada Â· escolha o destino';
-        else if (doubles) text = `duplo Â· ${st.remaining.length} jogada(s)`;
-        else text = `${st.remaining.length} dado(s) na mÃ£o`;
+        if (store.selected !== null) text = 'ficha selecionada · escolha o destino';
+        else if (doubles) text = `duplo · ${st.remaining.length} jogada(s)`;
+        else text = `${st.remaining.length} dado(s) na mão`;
       }
       meta.textContent = text;
     }
@@ -1029,9 +1029,9 @@
         wrap.appendChild(actionButton('copiar convite', 'primary', () => {
           copyText(`${baseUrl()}/?mesa=${store.table.code}`, 'Convite copiado. Mande para um amigo.');
         }));
-        wrap.appendChild(hint('aguardando o segundo jogadorâ€¦', `cÃ³digo ${store.table.code}`));
+        wrap.appendChild(hint('aguardando o segundo jogador…', `código ${store.table.code}`));
       } else {
-        wrap.appendChild(el('span', 'spectator-note', 'modo espectador â€” aguardando jogadores'));
+        wrap.appendChild(el('span', 'spectator-note', 'modo espectador — aguardando jogadores'));
       }
       return;
     }
@@ -1041,10 +1041,10 @@
         if (st.match_over) {
           wrap.appendChild(actionButton('novo match', 'primary', () => socket.emit('new_match')));
         } else {
-          wrap.appendChild(actionButton('prÃ³ximo jogo', 'primary', () => socket.emit('next_game')));
+          wrap.appendChild(actionButton('próximo jogo', 'primary', () => socket.emit('next_game')));
         }
       } else {
-        wrap.appendChild(hint('aguardando os jogadoresâ€¦', 'assistindo'));
+        wrap.appendChild(hint('aguardando os jogadores…', 'assistindo'));
       }
       wrap.appendChild(actionButton('ver tabuleiro', '', () => {
         store.overlayDismissed = true;
@@ -1055,52 +1055,52 @@
 
     if (st.phase === 'double_offered') {
       if (Number.isInteger(store.seat) && st.double_offer !== store.seat) {
-        wrap.appendChild(actionButton(`aceitar Ã—${st.cube.value * 2}`, 'amber', () => socket.emit('double_response', { accept: true })));
+        wrap.appendChild(actionButton(`aceitar ×${st.cube.value * 2}`, 'amber', () => socket.emit('double_response', { accept: true })));
         wrap.appendChild(actionButton('recusar', 'danger', () => socket.emit('double_response', { accept: false })));
-        wrap.appendChild(hint('o adversÃ¡rio ofereceu uma dobra', 'vale o valor atual se recusar'));
+        wrap.appendChild(hint('o adversário ofereceu uma dobra', 'vale o valor atual se recusar'));
       } else if (Number.isInteger(store.seat)) {
-        wrap.appendChild(hint('dobra enviadaâ€¦', 'aguardando resposta'));
+        wrap.appendChild(hint('dobra enviada…', 'aguardando resposta'));
       } else {
-        wrap.appendChild(hint('dobra em disputaâ€¦', 'assistindo'));
+        wrap.appendChild(hint('dobra em disputa…', 'assistindo'));
       }
       return;
     }
 
     if (!Number.isInteger(store.seat)) {
-      wrap.appendChild(el('span', 'spectator-note', 'modo espectador â€” assista e converse'));
+      wrap.appendChild(el('span', 'spectator-note', 'modo espectador — assista e converse'));
       return;
     }
 
     if (myTurn(st)) {
       if (st.phase === 'to_roll') {
-        wrap.appendChild(actionButton('lanÃ§ar dados', 'primary big', () => socket.emit('roll')));
+        wrap.appendChild(actionButton('lançar dados', 'primary big', () => socket.emit('roll')));
         if (st.can_double) {
-          wrap.appendChild(actionButton(`dobrar Ã—${st.cube.value * 2}`, 'amber', () => socket.emit('offer_double')));
+          wrap.appendChild(actionButton(`dobrar ×${st.cube.value * 2}`, 'amber', () => socket.emit('offer_double')));
         }
-        wrap.appendChild(hint('seu turno', st.crawford ? 'crawford Â· dobra proibida' : 'dobre antes de lanÃ§ar, se quiser'));
+        wrap.appendChild(hint('seu turno', st.crawford ? 'crawford · dobra proibida' : 'dobre antes de lançar, se quiser'));
       } else if (st.phase === 'moving') {
         wrap.appendChild(hint(
           store.selected !== null ? 'escolha o destino iluminado' : 'selecione uma ficha para mover',
-          `${st.legal.length} jogada(s) legal(is) Â· ${st.remaining.length} dado(s)`
+          `${st.legal.length} jogada(s) legal(is) · ${st.remaining.length} dado(s)`
         ));
         if (st.can_undo) {
           const undoBtn = actionButton('desfazer jogada', '', () => socket.emit('undo_move'));
-          undoBtn.title = 'volta uma jogada deste turno â€” pode repetir';
+          undoBtn.title = 'volta uma jogada deste turno — pode repetir';
           wrap.appendChild(undoBtn);
-          wrap.appendChild(hint('desfazer', 'Ctrl+Z Â· pode voltar mais de uma'));
+          wrap.appendChild(hint('desfazer', 'Ctrl+Z · pode voltar mais de uma'));
         }
       } else if (st.phase === 'no_moves') {
-        wrap.appendChild(hint('sem jogadas possÃ­veis', 'passando automaticamenteâ€¦'));
+        wrap.appendChild(hint('sem jogadas possíveis', 'passando automaticamente…'));
       }
     } else {
       const who = seatNick(st.turn, st);
-      if (st.phase === 'to_roll') wrap.appendChild(hint(`${who} vai lanÃ§ar os dadosâ€¦`, 'aguarde'));
-      else if (st.phase === 'moving') wrap.appendChild(hint(`${who} estÃ¡ movendoâ€¦`, 'aguarde'));
-      else if (st.phase === 'no_moves') wrap.appendChild(hint(`${who} nÃ£o tem jogadasâ€¦`, 'aguarde'));
+      if (st.phase === 'to_roll') wrap.appendChild(hint(`${who} vai lançar os dados…`, 'aguarde'));
+      else if (st.phase === 'moving') wrap.appendChild(hint(`${who} está movendo…`, 'aguarde'));
+      else if (st.phase === 'no_moves') wrap.appendChild(hint(`${who} não tem jogadas…`, 'aguarde'));
     }
   };
 
-  // â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ overlay / log
+  // ─────────────────────────────────────────────────────────── overlay / log
   const renderOverlay = (st) => {
     const overlay = $('#board-overlay');
     if (!overlay) return;
@@ -1127,13 +1127,13 @@
     if (st.match_over) {
       title.textContent = spectator ? 'MATCH ENCERRADO' : iWon ? 'MATCH VENCIDO' : 'MATCH PERDIDO';
     } else {
-      title.textContent = spectator ? 'FIM DE JOGO' : iWon ? 'VITÃ“RIA' : 'DERROTA';
+      title.textContent = spectator ? 'FIM DE JOGO' : iWon ? 'VITÓRIA' : 'DERROTA';
     }
 
     let detail = `${winnerNick} venceu`;
     if (r.resigned) {
-      detail = `${winnerNick} venceu por desistÃªncia e marcou ${r.points} ponto(s).`;
-    } else if (r.declined) detail += ' â€” o adversÃ¡rio recusou a dobra.';
+      detail = `${winnerNick} venceu por desistência e marcou ${r.points} ponto(s).`;
+    } else if (r.declined) detail += ' — o adversário recusou a dobra.';
     else {
       const m = r.multiplier === 2 ? ' (gammon)' : r.multiplier === 3 ? ' (backgammon)' : '';
       detail += `${m} e marcou ${r.points} ponto(s).`;
@@ -1142,19 +1142,19 @@
 
     score.innerHTML = '';
     score.appendChild(el('span', iWon ? 'win' : 'lose', String(st.scores[0])));
-    score.appendChild(document.createTextNode('  â€”  '));
+    score.appendChild(document.createTextNode('  —  '));
     score.appendChild(el('span', iWon ? 'lose' : 'win', String(st.scores[1])));
-    score.appendChild(el('small', '', `jogo ${st.game_no} Â· alvo ${st.target}${st.crawford ? ' Â· crawford' : ''}`));
+    score.appendChild(el('small', '', `jogo ${st.game_no} · alvo ${st.target}${st.crawford ? ' · crawford' : ''}`));
 
     actions.innerHTML = '';
     if (!spectator) {
       if (st.match_over) {
         actions.appendChild(actionButton('novo match', 'primary', () => socket.emit('new_match')));
       } else {
-        actions.appendChild(actionButton('prÃ³ximo jogo', 'primary', () => socket.emit('next_game')));
+        actions.appendChild(actionButton('próximo jogo', 'primary', () => socket.emit('next_game')));
       }
     } else {
-      actions.appendChild(hint('aguardando o prÃ³ximo jogoâ€¦', 'assistindo'));
+      actions.appendChild(hint('aguardando o próximo jogo…', 'assistindo'));
     }
   };
 
@@ -1169,7 +1169,7 @@
     st.log.slice(-7).reverse().forEach((line) => list.appendChild(el('li', '', line)));
   };
 
-  // â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ chat
+  // ─────────────────────────────────────────────────────────── chat
   const chatBody = () => $('#chat-body');
 
   const scrollChat = (force) => {
@@ -1230,7 +1230,7 @@
     input.focus();
   });
 
-  // â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ render geral
+  // ─────────────────────────────────────────────────────────── render geral
   const renderGame = () => {
     if (!store.table) return;
     const st = currentState();
@@ -1248,12 +1248,12 @@
       if (st) {
         const owner = st.cube.owner === null ? 'livre' :
           st.cube.owner === store.seat ? 'seu' : seatNick(st.cube.owner, st);
-        cube.textContent = `cubo Ã—${st.cube.value} Â· ${owner}`;
+        cube.textContent = `cubo ×${st.cube.value} · ${owner}`;
         cube.title = st.cube.owner === null
-          ? 'cubo centralizado â€” qualquer jogador pode dobrar'
+          ? 'cubo centralizado — qualquer jogador pode dobrar'
           : `cubo pertence a ${seatNick(st.cube.owner, st)}`;
       } else {
-        cube.textContent = 'cubo Ã—1';
+        cube.textContent = 'cubo ×1';
       }
     }
     const spec = $('#spectator-count');
@@ -1282,7 +1282,7 @@
     }
     const mine = myTurn(next) && store.screen === 'game';
     if (mine) {
-      document.title = 'SUA VEZ Â· Old Pirate Gammon';
+      document.title = 'SUA VEZ · Old Pirate Gammon';
     } else if (store.screen === 'game') {
       document.title = 'Old Pirate Gammon';
     }
@@ -1348,7 +1348,7 @@
     }, delay);
   };
 
-  // â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ boot
+  // ─────────────────────────────────────────────────────────── boot
   const ensureAudioUnlock = () => {
     const ctx = audio();
     if (ctx && ctx.state === 'suspended') ctx.resume();
